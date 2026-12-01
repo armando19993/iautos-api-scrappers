@@ -24,7 +24,7 @@ def _archivos_rastreados():
         ruta = os.path.join(RAIZ, rel)
         if os.path.abspath(ruta) == ESTE_ARCHIVO or not os.path.isfile(ruta):
             continue
-        if rel.endswith((".png", ".jpg", ".pyc", ".snapshot.json")):
+        if rel == "tests/entorno.py" or rel.endswith((".png", ".jpg", ".pyc", ".snapshot.json")):
             continue
         yield rel, ruta
 

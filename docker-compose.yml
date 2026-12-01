@@ -4,13 +4,17 @@ services:
     container_name: soat-api
     restart: unless-stopped
     environment:
+      - SCRAPER_API_KEY=${SCRAPER_API_KEY:?definir SCRAPER_API_KEY}
+      - WEBHOOK_HMAC_SECRET=${WEBHOOK_HMAC_SECRET:?definir WEBHOOK_HMAC_SECRET}
+      - WEBHOOK_SOAT_URL=${WEBHOOK_SOAT_URL:?definir WEBHOOK_SOAT_URL}
+      - WEBHOOK_MTC_URL=${WEBHOOK_MTC_URL:?definir WEBHOOK_MTC_URL}
       - CAPSOLVER_API_KEY=${CAPSOLVER_API_KEY}
-    ports:
-      - "8000:8000"
+      - CAPSOLVER_PROXIES=${CAPSOLVER_PROXIES:-}
+      - DOCS_USER=${DOCS_USER:-}
+      - DOCS_PASSWORD=${DOCS_PASSWORD:-}
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
+      - MAX_NAVEGADORES=${MAX_NAVEGADORES:-2}
+      - ESPERA_NAVEGADOR_SEG=${ESPERA_NAVEGADOR_SEG:-60}
+    expose:
+      - "8000"
     shm_size: 512m
-    networks:
-      - proxy-net
-
-networks:
-  proxy-net:
-    external: true
