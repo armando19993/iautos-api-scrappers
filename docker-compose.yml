@@ -4,7 +4,7 @@ services:
     container_name: soat-api
     restart: unless-stopped
     environment:
-      - CAPSOLVER_API_KEY=CAP-100D517AF8D6FE8FC5334BDE73D536DFB1002C48427F95A919430DFB58DBC682
+      - CAPSOLVER_API_KEY=${CAPSOLVER_API_KEY}
     ports:
       - "8000:8000"
     shm_size: 512m

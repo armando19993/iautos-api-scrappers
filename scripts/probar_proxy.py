@@ -1,31 +1,26 @@
+import os
+import sys
+
 import requests
-import random
-import string
 
-# Generamos un ID de sesión aleatorio para asegurar que no esté expirada
-random_session = ''.join(random.choices(string.ascii_letters + string.digits, k=10))
+crudo = os.environ.get("PROXY_PRUEBA", "").strip()
+partes = crudo.split(":", 3)
+if len(partes) != 4:
+    print("Defina PROXY_PRUEBA con el formato host:puerto:usuario:clave")
+    sys.exit(1)
 
-# Cambia "zboBDCcwDz" por la nueva sesión aleatoria
-username = f"A0475E74211D4969-resi-country_PE-rotate_0m-session_{random_session}"
-password = "Meches1256"
-host = "proxy.capsolver.com"
-port = "36583"
+host, port, username, password = partes
+proxy = f"http://{username}:{password}@{host}:{port}"
+proxy_dict = {"http": proxy, "https": proxy}
 
-proxy = f'http://{username}:{password}@{host}:{port}'
-proxy_dict = {
-    "http": proxy,
-    "https": proxy
-}
-
-print("Iniciando petición a través del proxy...")
+print(f"Probando el proxy {host}:{port}...")
 
 try:
-    # Añadimos timeout=15 (15 segundos de espera máxima)
     response = requests.get("https://api.ipify.org", proxies=proxy_dict, timeout=15)
-    print("¡Éxito! Tu IP con proxy es:", response.text)
-except requests.exceptions.ProxyError as e:
-    print("Error de conexión al proxy. Revisa si tus credenciales son correctas o si tienes saldo en CapSolver.")
+    print("IP de salida:", response.text)
+except requests.exceptions.ProxyError:
+    print("Error de proxy (credenciales o sesion invalidas)")
 except requests.exceptions.ReadTimeout:
-    print("Timeout: El proxy no respondió a tiempo. La sesión o el puerto podrían estar inactivos.")
+    print("Tiempo de espera agotado")
 except Exception as e:
-    print("Ocurrió un error inesperado:", e)
+    print("Error:", type(e).__name__)
