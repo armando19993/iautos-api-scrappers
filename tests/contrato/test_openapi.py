@@ -17,6 +17,7 @@ import warnings
 
 warnings.filterwarnings("ignore")
 
+import tests.entorno  # noqa: F401
 import api
 
 SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openapi.snapshot.json")

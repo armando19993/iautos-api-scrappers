@@ -1,13 +1,15 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core import rutas as rutas_core
 from app.core.openapi import API_DESCRIPTION, instalar_openapi, tags_metadata
-from app.core.seguridad import BasicAuthMiddleware
+from app.core.seguridad import BasicAuthMiddleware, exigir_configuracion, requiere_api_key
 from app.procesos.mtc import rutas as rutas_mtc
 from app.procesos.soat import rutas as rutas_soat
 from app.procesos.sunarp import rutas as rutas_sunarp
 from app.procesos.sunarp.pool import cerrar_pool
+
+exigir_configuracion()
 
 app = FastAPI(
     title="Api Scrappers IAUTOS",
@@ -43,9 +45,9 @@ instalar_openapi(app)
 
 # el orden de include_router es el orden de las rutas en el OpenAPI y en /docs
 app.include_router(rutas_core.router)
-app.include_router(rutas_soat.router)
-app.include_router(rutas_mtc.router)
-app.include_router(rutas_sunarp.router)
+app.include_router(rutas_soat.router, dependencies=[Depends(requiere_api_key)])
+app.include_router(rutas_mtc.router, dependencies=[Depends(requiere_api_key)])
+app.include_router(rutas_sunarp.router, dependencies=[Depends(requiere_api_key)])
 
 
 @app.on_event("shutdown")

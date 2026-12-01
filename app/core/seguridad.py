@@ -2,6 +2,9 @@ import base64
 import hmac
 import os
 
+import app.core.config as config
+from fastapi import HTTPException, Security
+from fastapi.security import APIKeyHeader
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
@@ -13,6 +16,20 @@ PROTECTED_PATHS = ("/docs", "/redoc", "/openapi.json")
 
 def _iguales(a: str, b: str) -> bool:
     return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
+
+
+_esquema_api_key = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def requiere_api_key(clave: str | None = Security(_esquema_api_key)):
+    esperada = config.SCRAPER_API_KEY
+    if not esperada or not clave or not _iguales(clave, esperada):
+        raise HTTPException(status_code=401, detail="API key inválida o ausente", headers={"WWW-Authenticate": "ApiKey"})
+
+
+def exigir_configuracion():
+    if not config.SCRAPER_API_KEY:
+        raise RuntimeError("SCRAPER_API_KEY no está configurada: la aplicación no arranca sin ella")
 
 
 class BasicAuthMiddleware(BaseHTTPMiddleware):
