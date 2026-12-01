@@ -1,6 +1,7 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core import config
 from app.core import rutas as rutas_core
 from app.core.openapi import API_DESCRIPTION, instalar_openapi, tags_metadata
 from app.core.seguridad import BasicAuthMiddleware, exigir_configuracion, requiere_api_key
@@ -31,13 +32,14 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if config.CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.CORS_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-API-Key"],
+    )
 
 app.add_middleware(BasicAuthMiddleware)
 
