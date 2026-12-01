@@ -8,17 +8,15 @@ BASE_URL = "https://www.apeseg.org.pe/consultas-soat/"
 MTC_BASE_URL = "https://rec.mtc.gob.pe"
 SUNARP_URL = "https://consultavehicular.sunarp.gob.pe"
 
-CAPSOLVER_PROXIES = [
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_7zPSq3W7KP:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_VsX3yr5SYa:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_NCMKbSuPvI:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_WMV80ODSI5:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_w3coDMMWoF:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_K1acTzFE0l:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_xcc5ePeAU5:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_houshocq2m:2O0jDAt2",
-    "proxy.capsolver.com:36583:84BC6CBF8DABAA37-resi-country_ANY-rotate_0m-session_bdZDkqU7w7:2O0jDAt2",
-]
+SCRAPER_API_KEY = os.getenv("SCRAPER_API_KEY", "")
+CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+WEBHOOK_HMAC_SECRET = os.getenv("WEBHOOK_HMAC_SECRET", "")
+WEBHOOK_SOAT_URL = os.getenv("WEBHOOK_SOAT_URL", "")
+WEBHOOK_MTC_URL = os.getenv("WEBHOOK_MTC_URL", "")
+MAX_NAVEGADORES = max(1, int(os.getenv("MAX_NAVEGADORES", "2")))
+ESPERA_NAVEGADOR_SEG = max(0.0, float(os.getenv("ESPERA_NAVEGADOR_SEG", "60")))
+
+CAPSOLVER_PROXIES = [p.strip() for p in os.getenv("CAPSOLVER_PROXIES", "").split(",") if p.strip()]
 
 # El MTC no muestra el captcha a IPs extranjeras: usa las mismas sesiones con salida en Peru.
 # SOAT sigue con CAPSOLVER_PROXIES (country_ANY).

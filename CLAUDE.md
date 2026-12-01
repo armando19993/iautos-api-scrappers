@@ -28,6 +28,7 @@ python -m app.cli --placa ABC123 [--proxy] [--mtc|--sunarp] [--output file.json]
 python -m tests.contrato.test_openapi              # API contract vs tests/contrato/openapi.snapshot.json (--actualizar to regenerate)
 python -m tests.unitarios.test_sunarp_parser
 python -m tests.unitarios.test_sunarp_ocr
+python -m tests.unitarios.test_config_sin_secretos   # tambien: test_api_key, test_webhook_firma, test_cors, test_cliente_sunarp_tls, test_tope_navegadores, test_contenedor
 python -m tests.integracion.test_sunarp_sync
 python -m tests.carga.test_soat_proxy ABC123 16 4 1     # real SOAT lookups: placa, total, workers, use_proxy(1/0); no webhook
 python -m tests.carga.test_sunarp --total 30            # real Sunarp lookups + live HTML report in reportes/; no webhook
@@ -63,7 +64,7 @@ Rules: a process never imports from another process (shared code goes to `app/co
 
 ## Gotchas
 
-- Hardcoded secrets exist in the repo (`app/core/config.py` proxy credentials, `docker-compose.yml` CapSolver key, `app/core/seguridad.py` docs Basic Auth, `scripts/probar_proxy.py`). Don't copy them into new files or output; prefer env vars for anything new.
+- Secretos: nada va en el codigo; todo llega por variables de entorno (ver `.env.example`). `SCRAPER_API_KEY` es obligatoria (sin ella la app no arranca) y los endpoints de negocio exigen `X-API-Key`. Los webhooks de SOAT/MTC se firman con HMAC-SHA256 (`app/compartido/webhook.py`). `MAX_NAVEGADORES` limita los Chrome simultaneos (503 si no hay cupo). Los tests importan `tests.entorno` para fijar valores de prueba antes de cargar la app. Las credenciales que estuvieron en el historial de git deben rotarse.
 - The `.venv`, `*.log`, `resultados_*.json`, `reportes/` and `__pycache__` are local artifacts.
 - `run.bat` hardcodes a specific Windows Python path and runs `python -m app.cli`.
 - Planning docs live in `.claude/prds/` and `.claude/plans/`; architecture decisions in `docs/adr/`.

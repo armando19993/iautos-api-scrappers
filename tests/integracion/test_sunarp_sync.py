@@ -1,4 +1,5 @@
 """Pruebas del flujo SINCRONO de Sunarp (pool simulado, sin red). Uso: python -m tests.integracion.test_sunarp_sync"""
+import tests.entorno as entorno
 import httpx
 from fastapi.testclient import TestClient
 
@@ -33,7 +34,7 @@ def get(c, pool, placa="ABC123"):
     return c.get(f"/sunarp/{placa}", params={"empresaId": 3}).json()
 
 
-c = TestClient(api.app)
+c = TestClient(api.app, headers={"X-API-Key": entorno.SCRAPER_API_KEY})
 sunarp_servicio.SUNARP_WEBHOOK_ENABLED = False
 sunarp_servicio.send_sunarp_webhook = _prohibido
 httpx.Client = _prohibido  # cualquier cliente HTTP nuevo falla el test

@@ -1,13 +1,18 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.compartido.chrome import NavegadoresOcupados
+from app.core import config
 from app.core import rutas as rutas_core
 from app.core.openapi import API_DESCRIPTION, instalar_openapi, tags_metadata
-from app.core.seguridad import BasicAuthMiddleware
+from app.core.seguridad import BasicAuthMiddleware, exigir_configuracion, requiere_api_key
 from app.procesos.mtc import rutas as rutas_mtc
 from app.procesos.soat import rutas as rutas_soat
 from app.procesos.sunarp import rutas as rutas_sunarp
 from app.procesos.sunarp.pool import cerrar_pool
+
+exigir_configuracion()
 
 app = FastAPI(
     title="Api Scrappers IAUTOS",
@@ -29,13 +34,14 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if config.CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.CORS_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-API-Key"],
+    )
 
 app.add_middleware(BasicAuthMiddleware)
 
@@ -43,9 +49,14 @@ instalar_openapi(app)
 
 # el orden de include_router es el orden de las rutas en el OpenAPI y en /docs
 app.include_router(rutas_core.router)
-app.include_router(rutas_soat.router)
-app.include_router(rutas_mtc.router)
-app.include_router(rutas_sunarp.router)
+app.include_router(rutas_soat.router, dependencies=[Depends(requiere_api_key)])
+app.include_router(rutas_mtc.router, dependencies=[Depends(requiere_api_key)])
+app.include_router(rutas_sunarp.router, dependencies=[Depends(requiere_api_key)])
+
+
+@app.exception_handler(NavegadoresOcupados)
+def navegadores_ocupados(request, exc):
+    return JSONResponse(status_code=503, content={"detail": str(exc)}, headers={"Retry-After": "30"})
 
 
 @app.on_event("shutdown")

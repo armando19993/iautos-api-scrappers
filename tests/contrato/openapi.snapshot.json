@@ -183,7 +183,12 @@
                 }
               }
             }
-          }
+          },
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ]
         }
       },
       "/soat/async": {
@@ -194,6 +199,11 @@
           "summary": "Consultar SOAT (asíncrono)",
           "description": "Encola la consulta en segundo plano y responde de inmediato.\nAl finalizar, el resultado se envía al webhook de IAUTOS.",
           "operationId": "soat_async_soat_async_post",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "requestBody": {
             "required": true,
             "content": {
@@ -258,6 +268,11 @@
           ],
           "summary": "Consultar SOAT (asíncrono, vía GET)",
           "operationId": "soat_async_get_soat_async_get",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "parameters": [
             {
               "name": "placa",
@@ -343,6 +358,11 @@
           "summary": "Consultar SOAT (atajo GET)",
           "description": "Atajo GET para probar rápido desde el navegador.\nEj: `GET /soat/ABC123?vehiculoId=42`",
           "operationId": "soat_sync_get_soat__placa__get",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "parameters": [
             {
               "name": "placa",
@@ -554,7 +574,12 @@
                 }
               }
             }
-          }
+          },
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ]
         }
       },
       "/mtc/async": {
@@ -565,6 +590,11 @@
           "summary": "Consultar CITV (asíncrono)",
           "description": "Encola la consulta CITV en segundo plano y responde de inmediato.\nEl resultado incluye captura de pantalla.",
           "operationId": "mtc_async_mtc_async_post",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "requestBody": {
             "required": true,
             "content": {
@@ -629,6 +659,11 @@
           ],
           "summary": "Consultar CITV (asíncrono, vía GET)",
           "operationId": "mtc_async_get_mtc_async_get",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "parameters": [
             {
               "name": "placa",
@@ -704,6 +739,11 @@
           "summary": "Consultar CITV (atajo GET)",
           "description": "Atajo GET para probar rápido.\nEj: `GET /mtc/ABC123?vehiculoId=42`",
           "operationId": "mtc_sync_get_mtc__placa__get",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "parameters": [
             {
               "name": "placa",
@@ -928,7 +968,12 @@
                 }
               }
             }
-          }
+          },
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ]
         }
       },
       "/sunarp/async": {
@@ -939,6 +984,11 @@
           "summary": "Consultar registro vehicular (asíncrono)",
           "description": "Encola la consulta Sunarp en segundo plano y responde de inmediato (sin `vehiculoId`:\nlo genera el receptor del webhook al registrar el vehículo).",
           "operationId": "sunarp_async_sunarp_async_post",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "requestBody": {
             "required": true,
             "content": {
@@ -1003,6 +1053,11 @@
           ],
           "summary": "Consultar registro vehicular (asíncrono, vía GET)",
           "operationId": "sunarp_async_get_sunarp_async_get",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "parameters": [
             {
               "name": "placa",
@@ -1082,6 +1137,11 @@
           "summary": "Consultar registro vehicular (atajo GET)",
           "description": "Atajo GET para probar rápido.\nEj: `GET /sunarp/ABC123?empresaId=3`",
           "operationId": "sunarp_sync_get_sunarp__placa__get",
+          "security": [
+            {
+              "APIKeyHeader": []
+            }
+          ],
           "parameters": [
             {
               "name": "placa",
@@ -1970,6 +2030,13 @@
             "type"
           ],
           "title": "ValidationError"
+        }
+      },
+      "securitySchemes": {
+        "APIKeyHeader": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-API-Key"
         }
       }
     },

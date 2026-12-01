@@ -131,7 +131,7 @@ services:
     container_name: soat-api
     restart: unless-stopped
     environment:
-      - CAPSOLVER_API_KEY=CAP-ED00676810599281FD08281DE8F067C0470247E8CA2A439C29EF35C651EC04BB
+      - CAPSOLVER_API_KEY=${CAPSOLVER_API_KEY}
     networks:
       - proxy-net
 
