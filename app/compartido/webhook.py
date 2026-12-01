@@ -1,19 +1,47 @@
+import hashlib
+import hmac
+import json
 import time
+from urllib.parse import urlparse
 
 import httpx
 
-from app.core.config import WEBHOOK_SUNARP_URL, WEBHOOK_SUNARP_TOKEN
+from app.core.config import (
+    WEBHOOK_HMAC_SECRET,
+    WEBHOOK_MTC_URL,
+    WEBHOOK_SOAT_URL,
+    WEBHOOK_SUNARP_TOKEN,
+    WEBHOOK_SUNARP_URL,
+)
 
-WEBHOOK_SOAT_URL = "https://api-next.iautos.pe/api/v1/soat/webhook"
-WEBHOOK_MTC_URL = "https://api-next.iautos.pe/api/v1/revision-tecnica/webhook"
+
+def serializar(payload: dict) -> bytes:
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def firmar(secreto: str, timestamp_ms: int, ruta: str, cuerpo: bytes) -> str:
+    mensaje = f"{timestamp_ms}.POST.{ruta}.".encode() + cuerpo
+    return hmac.new(secreto.encode("utf-8"), mensaje, hashlib.sha256).hexdigest()
 
 
 def send_to_webhook(payload: dict, source: str = "soat") -> dict:
-    """Envia el payload al endpoint api-next via POST y retorna su respuesta."""
+    """Envia el payload firmado (HMAC-SHA256) al webhook de la API NestJS via POST y retorna su respuesta."""
     url = WEBHOOK_MTC_URL if source == "mtc" else WEBHOOK_SOAT_URL
+    if not url:
+        return {"webhook_error": f"URL del webhook {source} no configurada"}
+    if not WEBHOOK_HMAC_SECRET:
+        return {"webhook_error": "WEBHOOK_HMAC_SECRET no configurado"}
     try:
+        cuerpo = serializar(payload)
+        timestamp_ms = int(time.time() * 1000)
+        ruta = urlparse(url).path
+        cabeceras = {
+            "Content-Type": "application/json",
+            "x-hmac-timestamp": str(timestamp_ms),
+            "x-hmac-signature": firmar(WEBHOOK_HMAC_SECRET, timestamp_ms, ruta, cuerpo),
+        }
         with httpx.Client(timeout=30) as client:
-            resp = client.post(url, json=payload)
+            resp = client.post(url, content=cuerpo, headers=cabeceras)
             try:
                 return resp.json()
             except Exception:
