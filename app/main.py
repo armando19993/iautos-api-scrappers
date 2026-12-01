@@ -1,6 +1,8 @@
 from fastapi import Depends, FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.compartido.chrome import NavegadoresOcupados
 from app.core import config
 from app.core import rutas as rutas_core
 from app.core.openapi import API_DESCRIPTION, instalar_openapi, tags_metadata
@@ -50,6 +52,11 @@ app.include_router(rutas_core.router)
 app.include_router(rutas_soat.router, dependencies=[Depends(requiere_api_key)])
 app.include_router(rutas_mtc.router, dependencies=[Depends(requiere_api_key)])
 app.include_router(rutas_sunarp.router, dependencies=[Depends(requiere_api_key)])
+
+
+@app.exception_handler(NavegadoresOcupados)
+def navegadores_ocupados(request, exc):
+    return JSONResponse(status_code=503, content={"detail": str(exc)}, headers={"Retry-After": "30"})
 
 
 @app.on_event("shutdown")

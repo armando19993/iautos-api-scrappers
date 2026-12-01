@@ -34,6 +34,8 @@ import time
 import undetected_chromedriver as uc
 from selenium.common.exceptions import SessionNotCreatedException
 
+import app.core.config as config
+
 try:
     from dotenv import load_dotenv
 
@@ -53,6 +55,52 @@ _IS_WINDOWS = sys.platform.startswith("win")
 # uc.Chrome parchea y copia el mismo chromedriver en disco al arrancar; varios
 # hilos a la vez chocan por ese archivo (WinError 32 / 183). Se serializa el arranque.
 _DRIVER_LOCK = threading.Lock()
+
+
+class NavegadoresOcupados(Exception):
+    """No hubo un cupo de navegador libre dentro de ESPERA_NAVEGADOR_SEG."""
+
+
+_cupo = threading.BoundedSemaphore(config.MAX_NAVEGADORES)
+_espera_cupo = config.ESPERA_NAVEGADOR_SEG
+
+
+def configurar_tope(maximo, espera_seg):
+    global _cupo, _espera_cupo
+    _cupo = threading.BoundedSemaphore(max(1, int(maximo)))
+    _espera_cupo = max(0.0, float(espera_seg))
+
+
+class _Navegador:
+    """Envuelve el driver y devuelve el cupo al cerrarlo (una sola vez)."""
+
+    def __init__(self, driver, cupo):
+        self._driver = driver
+        self._cupo = cupo
+        self._liberado = False
+        self._candado = threading.Lock()
+
+    def _liberar(self):
+        with self._candado:
+            if self._liberado:
+                return
+            self._liberado = True
+        self._cupo.release()
+
+    def quit(self):
+        try:
+            return self._driver.quit()
+        finally:
+            self._liberar()
+
+    def __getattr__(self, nombre):
+        return getattr(self._driver, nombre)
+
+    def __del__(self):
+        try:
+            self._liberar()
+        except Exception:
+            pass
 
 
 def _major(text):
@@ -298,7 +346,7 @@ def _release_cached_driver(timeout=5.0):
             time.sleep(0.2)
 
 
-def create_driver(options=None, version_main=None, retry_on_mismatch=True, **kwargs):
+def _crear_driver(options=None, version_main=None, retry_on_mismatch=True, **kwargs):
     """Crea un ``uc.Chrome`` con el ChromeDriver que corresponde al Chrome instalado.
 
     - ``version_main``: version mayor a usar; si es None se detecta automaticamente.
@@ -325,3 +373,20 @@ def create_driver(options=None, version_main=None, retry_on_mismatch=True, **kwa
             if not kwargs.get("driver_executable_path"):
                 _release_cached_driver()
             return uc.Chrome(options=copy.deepcopy(options), version_main=actual, **kwargs)
+
+
+def create_driver(options=None, version_main=None, retry_on_mismatch=True, **kwargs):
+    """Como ``_crear_driver`` pero respetando el tope de navegadores simultaneos.
+
+    Espera hasta ``ESPERA_NAVEGADOR_SEG`` un cupo (``MAX_NAVEGADORES``); si no lo obtiene lanza
+    ``NavegadoresOcupados``. El cupo se devuelve al llamar ``quit()`` en el driver devuelto.
+    """
+    cupo = _cupo
+    if not cupo.acquire(timeout=_espera_cupo):
+        raise NavegadoresOcupados("Sin cupo de navegador disponible; intente de nuevo")
+    try:
+        driver = _crear_driver(options, version_main, retry_on_mismatch, **kwargs)
+    except BaseException:
+        cupo.release()
+        raise
+    return _Navegador(driver, cupo)
