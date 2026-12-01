@@ -1,7 +1,11 @@
-import time
 import base64
+import glob
 import io
+import os
+import ssl
+import time
 
+import certifi
 import httpx
 from PIL import Image
 
@@ -21,12 +25,26 @@ HEADERS = {
 }
 
 
+DIRECTORIO_CERTS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "certs")
+
+
+def crear_verify():
+    """True (almacen por defecto) o un contexto SSL que ademas confia en los intermedios de `certs/`."""
+    extras = sorted(glob.glob(os.path.join(DIRECTORIO_CERTS, "*.pem")) + glob.glob(os.path.join(DIRECTORIO_CERTS, "*.crt")))
+    if not extras:
+        return True
+    contexto = ssl.create_default_context(cafile=certifi.where())
+    for ruta in extras:
+        contexto.load_verify_locations(cafile=ruta)
+    return contexto
+
+
 class SunarpHTTP:
     """Consulta Sunarp via HTTP directo (sin Selenium). ~2-3s por consulta."""
 
     def __init__(self):
         self.solver = CaptchaSolver(CAPSOLVER_API_KEY, None)
-        self.client = httpx.Client(timeout=30, verify=False, follow_redirects=True)
+        self.client = httpx.Client(timeout=30, verify=crear_verify(), follow_redirects=True)
 
     def consultar(self, placa: str) -> dict:
         placa = placa.strip().upper()
